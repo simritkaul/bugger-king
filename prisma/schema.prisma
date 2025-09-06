@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model RootCause {
+  id String @id @default(cuid())
+  label String @unique
+  builtin Boolean @default(false)
+  incidents Incident[]
+  createdAt DateTime @default(now())
+}
+
+model Incident {
+  id String @id @default(cuid())
+  title String
+  trigger String?
+  impact String?
+  rootCauseId String
+  rootCause RootCause @relation(fields: [rootCauseId], references: [id])
+  fixSummary String
+  detailedNotes String?
+  reproSteps String?
+  followUpNeeded Boolean @default(false)
+  followUpDone Boolean @default(false)
+  createdAt DateTime @default(now())
+}
